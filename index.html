@@ -123,13 +123,13 @@
     color: #FFF;
     box-shadow: 0 4px 12px rgba(90,58,34,0.22);
   }
-  /* 넒은 화면에서는 탭 이름을 조금 더 크게 */
+  /* 넓은 화면에서는 탭 이름을 조금 더 크게 */
   @media (min-width: 420px) {
     .tabs { gap: 6px; }
     .tab-btn { padding: 9px 2px; font-size: 10.5px; letter-spacing: -0.2px; }
     .tab-btn .ico { font-size: 16px; }
   }
-  /* 아주 좀은 폭에서는 3×2 그리드로 접어서 안 깨지게 */
+  /* 아주 좁은 폭에서는 3×2 그리드로 접어서 안 깨지게 */
   @media (max-width: 359px) {
     .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .tab-btn { padding: 9px 4px; font-size: 10.5px; border-radius: 12px; }
