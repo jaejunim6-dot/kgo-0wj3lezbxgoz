@@ -984,14 +984,10 @@
       w.blocks.forEach(b => {
         const top = (b.start / 60) * TT_HOUR;
         const hgt = ((b.end - b.start) / 60) * TT_HOUR;
-        const showStart = hgt >= 2 * TT_HOUR;
-        const showEnd = hgt >= 4 * TT_HOUR;
+        const label = b.title + " " + hhmm(b.start) + "~" + hhmm(b.end) + " · " + (b.place || "");
         inner += `<button class="tt-block ${b.type}" data-day="${w.day}" ` +
           `style="top:${top}px; height:${hgt}px" ` +
-          `title="${escHtml(b.title + " " + hhmm(b.start) + "~" + hhmm(b.end) + " · " + (b.place || ""))}">` +
-          `<b>${escHtml(b.title)}</b>` +
-          (showStart ? `<em>${hhmm(b.start)}</em>` : "") +
-          (showEnd ? `<em>${hhmm(b.end)}</em>` : "") +
+          `title="${escHtml(label)}" aria-label="${escHtml(label)}">` +
           `</button>`;
       });
       cols += `<div class="tt-col${w.day === TODAY_IDX ? " today" : ""}">${inner}</div>`;
