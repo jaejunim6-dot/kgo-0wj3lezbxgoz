@@ -96,43 +96,44 @@
   .tabs {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 6px;
+    gap: 4px;
     margin-bottom: 16px;
   }
   .tab-btn {
     background: var(--card);
     border: 1px solid var(--card-border);
     border-radius: 14px;
-    padding: 9px 2px;
+    padding: 8px 1px;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 3px;
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-weight: 700;
-    letter-spacing: -0.2px;
+    letter-spacing: -0.3px;
     white-space: nowrap;
     color: var(--muted);
     cursor: pointer;
     transition: all 0.15s ease;
   }
-  .tab-btn .ico { font-size: 16px; line-height: 1; }
+  .tab-btn .ico { font-size: 14px; line-height: 1; }
   .tab-btn.active {
     background: var(--brown);
     border-color: var(--brown);
     color: #FFF;
     box-shadow: 0 4px 12px rgba(90,58,34,0.22);
   }
-  @media (max-width: 380px) {
-    .tabs { gap: 4px; }
-    .tab-btn { padding: 8px 1px; font-size: 9.5px; border-radius: 12px; }
-    .tab-btn .ico { font-size: 14px; }
+  /* 넒은 화면에서는 탭 이름을 조금 더 크게 */
+  @media (min-width: 420px) {
+    .tabs { gap: 6px; }
+    .tab-btn { padding: 9px 2px; font-size: 10.5px; letter-spacing: -0.2px; }
+    .tab-btn .ico { font-size: 16px; }
   }
-  @media (max-width: 336px) {
-    .app { padding-left: 12px; padding-right: 12px; }
-    .tabs { gap: 3px; }
-    .tab-btn { font-size: 9px; letter-spacing: -0.3px; }
-    .tab-btn .ico { font-size: 13px; }
+  /* 아주 좀은 폭에서는 3×2 그리드로 접어서 안 깨지게 */
+  @media (max-width: 359px) {
+    .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .tab-btn { padding: 9px 4px; font-size: 10.5px; border-radius: 12px; }
+    .tab-btn .ico { font-size: 16px; }
   }
   /* Cards */
   .card {
@@ -691,7 +692,7 @@
   </div>
 
   <div class="tabs">
-    <button class="tab-btn active" data-tab="map"><span class="ico">🗺️</span>오피스 맵</button>
+    <button class="tab-btn active" data-tab="map"><span class="ico">🗺️</span>오피스맵</button>
     <button class="tab-btn" data-tab="schedule"><span class="ico">📅</span>일정</button>
     <button class="tab-btn" data-tab="meeting"><span class="ico">💬</span>회의실</button>
     <button class="tab-btn" data-tab="work"><span class="ico">📋</span>작업실</button>
