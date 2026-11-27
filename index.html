@@ -715,7 +715,8 @@
     const badge = document.getElementById("sched-today-badge");
     if (badge) badge.textContent = (now.getMonth() + 1) + "/" + now.getDate() + " " + names[day] + "요일";
     if (row) {
-      const body = row.querySelector(".sched-body").textContent.replace("오늘", "").replace(/\s+/g, " ").trim();
+      let body = row.querySelector(".sched-body").textContent.replace("오늘", "").replace(/\s+/g, " ").trim();
+      if (row.classList.contains("alba")) body += " (펀비어킹 고덕 로데오점)";
       parts.dm.items.unshift("오늘(" + (now.getMonth() + 1) + "/" + now.getDate() + " " + names[day] + ") 일정: " + body);
     }
   })();
