@@ -95,31 +95,44 @@
   /* Tabs */
   .tabs {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
     margin-bottom: 16px;
   }
   .tab-btn {
     background: var(--card);
     border: 1px solid var(--card-border);
     border-radius: 14px;
-    padding: 10px 4px;
+    padding: 9px 2px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    font-size: 11px;
+    gap: 3px;
+    font-size: 10.5px;
     font-weight: 700;
+    letter-spacing: -0.2px;
+    white-space: nowrap;
     color: var(--muted);
     cursor: pointer;
     transition: all 0.15s ease;
   }
-  .tab-btn .ico { font-size: 17px; }
+  .tab-btn .ico { font-size: 16px; line-height: 1; }
   .tab-btn.active {
     background: var(--brown);
     border-color: var(--brown);
     color: #FFF;
     box-shadow: 0 4px 12px rgba(90,58,34,0.22);
+  }
+  @media (max-width: 380px) {
+    .tabs { gap: 4px; }
+    .tab-btn { padding: 8px 1px; font-size: 9.5px; border-radius: 12px; }
+    .tab-btn .ico { font-size: 14px; }
+  }
+  @media (max-width: 336px) {
+    .app { padding-left: 12px; padding-right: 12px; }
+    .tabs { gap: 3px; }
+    .tab-btn { font-size: 9px; letter-spacing: -0.3px; }
+    .tab-btn .ico { font-size: 13px; }
   }
   /* Cards */
   .card {
@@ -679,6 +692,7 @@
 
   <div class="tabs">
     <button class="tab-btn active" data-tab="map"><span class="ico">🗺️</span>오피스 맵</button>
+    <button class="tab-btn" data-tab="schedule"><span class="ico">📅</span>일정</button>
     <button class="tab-btn" data-tab="meeting"><span class="ico">💬</span>회의실</button>
     <button class="tab-btn" data-tab="work"><span class="ico">📋</span>작업실</button>
     <button class="tab-btn" data-tab="status"><span class="ico">📊</span>비서현황</button>
@@ -715,7 +729,30 @@
     </div>
   </div>
 
-  <!-- 2. 회의실 -->
+  <!-- 2. 일정 (주간 타임테이블 단독) -->
+  <div class="panel" id="tab-schedule">
+    <div class="card sched-card">
+      <div class="sched-head">
+        <div>
+          <div class="pill-tag">📅 재준님 주간 일정표</div>
+          <h2 class="hero-title">월~일 · 00~24시 한눈에</h2>
+          <p class="hero-desc">파란색은 근무, 노란색은 알바·세탁이에요. 노란 블록을 누르면 그날 일간계획이 열려요.</p>
+        </div>
+        <span class="sched-today-badge" id="sched-today-badge">오늘</span>
+      </div>
+      <div class="sched-legend">
+        <span><i class="work"></i>근무 · 서탄면 행정복지센터</span>
+        <span><i class="alba"></i>알바 · 펀비어킹 고덕 로데오점</span>
+      </div>
+      <div class="tt-wrap">
+        <div class="tt-head" id="tt-head"></div>
+        <div class="tt-body" id="tt-body"></div>
+      </div>
+      <div class="tt-foot">빈 시간은 그대로 비워 뒀어요. 노란 일정이나 요일 이름을 누르면 그날 일간계획으로 넘어가고, 거기서 할 일을 직접 추가·체크·삭제할 수 있어요. (이 브라우저에 저장)</div>
+    </div>
+  </div>
+
+  <!-- 3. 회의실 -->
   <div class="panel" id="tab-meeting">
     <div class="card">
       <div class="pill-tag">💬 최근 논의 · 의사결정 대기</div>
@@ -738,29 +775,8 @@
     </div>
   </div>
 
-  <!-- 3. 작업실 -->
+  <!-- 4. 작업실 -->
   <div class="panel" id="tab-work">
-    <!-- 주간 타임테이블 (00~24시 × 월~일) -->
-    <div class="card sched-card">
-      <div class="sched-head">
-        <div>
-          <div class="pill-tag">📅 재준님 주간 일정표</div>
-          <h2 class="hero-title">월~일 · 00~24시 한눈에</h2>
-          <p class="hero-desc">파란색은 근무, 노란색은 알바·세탁이에요. 노란 블록을 누르면 그날 일간계획이 열려요.</p>
-        </div>
-        <span class="sched-today-badge" id="sched-today-badge">오늘</span>
-      </div>
-      <div class="sched-legend">
-        <span><i class="work"></i>근무 · 서탄면 행정복지센터</span>
-        <span><i class="alba"></i>알바 · 펀비어킹 고덕 로데오점</span>
-      </div>
-      <div class="tt-wrap">
-        <div class="tt-head" id="tt-head"></div>
-        <div class="tt-body" id="tt-body"></div>
-      </div>
-      <div class="tt-foot">빈 시간은 그대로 비워 뒀어요. 노란 일정이나 요일 이름을 누르면 그날 일간계획으로 넘어가고, 거기서 할 일을 직접 추가·체크·삭제할 수 있어요. (이 브라우저에 저장)</div>
-    </div>
-
     <div class="card">
       <div class="pill-tag">📋 작업실 · 자동 가동 스케줄</div>
       <h2 class="hero-title">매일 돌아가는 정기 루틴</h2>
@@ -792,7 +808,7 @@
     </div>
   </div>
 
-  <!-- 4. 비서현황 -->
+  <!-- 5. 비서현황 -->
   <div class="panel" id="tab-status">
     <div class="card">
       <div class="pill-tag">📊 전체 현황 요약</div>
@@ -805,7 +821,7 @@
     </div>
   </div>
 
-  <!-- 5. 메모 -->
+  <!-- 6. 메모 -->
   <div class="panel" id="tab-memo">
     <div class="card">
       <div class="pill-tag">📝 빠른 메모장</div>
@@ -909,7 +925,7 @@
         "금·토 19:00~23:00 펀비어킹 고덕 로데오점 알바",
         "일요일은 휴식 · 10:00~11:00 세탁",
         "인스타 바다님(oceanave05) DM 체크: 11/27 지시로 일시정지 상태",
-        "캘린더에 등록된 일정은 없음 · 주간 루틴은 작업실 탭 타임테이블(00~24시)에 정리",
+        "캘린더에 등록된 일정은 없음 · 주간 타임테이블(00~24시)은 상단 📅 일정 탭에서 확인하세요",
         "노란 일정(알바·세탁)을 누르면 그날 일간계획에서 할 일 추가·체크 가능"
       ]
     },
