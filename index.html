@@ -259,6 +259,97 @@
     color: var(--muted);
     line-height: 1.45;
   }
+  /* 주간 일정표 */
+  .sched-card { position: relative; }
+  .sched-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .sched-today-badge {
+    background: var(--brown);
+    color: #FFF;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 3px 9px rgba(90,58,34,0.18);
+  }
+  .sched-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0 12px;
+  }
+  .sched-legend span {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--brown-light);
+    background: #F5EDE0;
+    border: 1px solid #EEE4D4;
+    border-radius: 999px;
+    padding: 4px 9px;
+  }
+  .sched-list { display: flex; flex-direction: column; gap: 6px; }
+  .sched-row {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 10px;
+    align-items: center;
+    padding: 9px 10px;
+    border-radius: 13px;
+    background: #FBF7EF;
+    border: 1px solid #F1E8DA;
+  }
+  .sched-row .sched-day {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--brown);
+    text-align: center;
+    line-height: 1.15;
+  }
+  .sched-row .sched-day small {
+    display: block;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--brown-light);
+    letter-spacing: 0.4px;
+    margin-top: 2px;
+  }
+  .sched-row .sched-body {
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .sched-row .sched-body b { font-weight: 800; color: var(--brown); }
+  .sched-row .sched-body .sub { color: var(--muted); }
+  .sched-row.alba { background: #F8EFE0; border-color: #EFE2CD; }
+  .sched-row.off { background: #F6F3EC; }
+  .sched-row.today {
+    border-color: var(--brown);
+    background: #FFFDF9;
+    box-shadow: 0 3px 10px rgba(90,58,34,0.10);
+  }
+  .sched-today-tag {
+    display: none;
+    margin-left: 6px;
+    background: var(--brown);
+    color: #FFF;
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 999px;
+    vertical-align: middle;
+  }
+  .sched-row.today .sched-today-tag { display: inline-block; }
+  .sched-foot {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-top: 10px;
+  }
   .panel { display: none; }
   .panel.active { display: block; }
   /* Memo */
@@ -432,6 +523,52 @@
 
   <!-- 3. 작업실 -->
   <div class="panel" id="tab-work">
+    <!-- 주간 일정표 -->
+    <div class="card sched-card">
+      <div class="sched-head">
+        <div>
+          <div class="pill-tag">📅 재준님 주간 일정표</div>
+          <h2 class="hero-title">월요일부터 일요일까지</h2>
+        </div>
+        <span class="sched-today-badge" id="sched-today-badge">오늘</span>
+      </div>
+      <div class="sched-legend">
+        <span>🏢 근무 · 서탄면 행정복지센터</span>
+        <span>🌙 알바 · 펀비어킹 고덕 로데오점</span>
+      </div>
+      <div class="sched-list">
+        <div class="sched-row" data-day="1">
+          <div class="sched-day">월<small>MON</small></div>
+          <div class="sched-body"><b>08:00</b> 기상 · <b>09:00</b> 출근 · <b>17:00~18:00</b> 퇴근<span class="sched-today-tag">오늘</span></div>
+        </div>
+        <div class="sched-row" data-day="2">
+          <div class="sched-day">화<small>TUE</small></div>
+          <div class="sched-body"><b>08:00</b> 기상 · <b>09:00</b> 출근 · <b>17:00~18:00</b> 퇴근<span class="sched-today-tag">오늘</span></div>
+        </div>
+        <div class="sched-row" data-day="3">
+          <div class="sched-day">수<small>WED</small></div>
+          <div class="sched-body"><b>08:00</b> 기상 · <b>09:00</b> 출근 · <b>17:00~18:00</b> 퇴근<span class="sched-today-tag">오늘</span></div>
+        </div>
+        <div class="sched-row" data-day="4">
+          <div class="sched-day">목<small>THU</small></div>
+          <div class="sched-body"><b>08:00</b> 기상 · <b>09:00</b> 출근 · <b>17:00~18:00</b> 퇴근<span class="sched-today-tag">오늘</span></div>
+        </div>
+        <div class="sched-row alba" data-day="5">
+          <div class="sched-day">금<small>FRI</small></div>
+          <div class="sched-body"><b>08:00</b> 기상 · <b>09:00</b> 출근 · <b>17:00~18:00</b> 퇴근 → <b>19:00~23:00</b> 알바<span class="sched-today-tag">오늘</span></div>
+        </div>
+        <div class="sched-row alba" data-day="6">
+          <div class="sched-day">토<small>SAT</small></div>
+          <div class="sched-body">낮엔 휴식 · <b>19:00~23:00</b> 알바<span class="sched-today-tag">오늘</span></div>
+        </div>
+        <div class="sched-row off" data-day="0">
+          <div class="sched-day">일<small>SUN</small></div>
+          <div class="sched-body">휴식 · 세탁 <span class="sub">(특별한 일정 없음)</span><span class="sched-today-tag">오늘</span></div>
+        </div>
+      </div>
+      <div class="sched-foot">근무일엔 09:00까지 출근, 알바 있는 날은 저녁 7시부터 11시까지예요.</div>
+    </div>
+
     <div class="card">
       <div class="pill-tag">📋 작업실 · 자동 가동 스케줄</div>
       <h2 class="hero-title">매일 돌아가는 정기 루틴</h2>
@@ -552,8 +689,11 @@
     dm: {
       title: "💬 DM·일정 파트",
       items: [
+        "주간 일정: 평일 08:00 기상 → 09:00 서탄면 행정복지센터 출근 → 17:00~18:00 퇴근",
+        "금·토 19:00~23:00 펀비어킹 고덕 로데오점 알바",
+        "일요일은 휴식·세탁 (특별한 일정 없음)",
         "인스타 바다님(oceanave05) DM 체크: 11/27 지시로 일시정지 상태",
-        "오늘(11/28) 등록된 캘린더 일정 없음"
+        "캘린더에 등록된 일정은 없음 · 주간 루틴은 작업실 탭 일정표에 정리"
       ]
     },
     lounge: {
@@ -564,6 +704,21 @@
       ]
     }
   };
+
+  // 주간 일정표: 오늘 요일 강조 + DM·일정 파트에 오늘 일정 요약
+  (function () {
+    const names = ["일", "월", "화", "수", "목", "금", "토"];
+    const now = new Date();
+    const day = now.getDay();
+    const row = document.querySelector('.sched-row[data-day="' + day + '"]');
+    if (row) row.classList.add("today");
+    const badge = document.getElementById("sched-today-badge");
+    if (badge) badge.textContent = (now.getMonth() + 1) + "/" + now.getDate() + " " + names[day] + "요일";
+    if (row) {
+      const body = row.querySelector(".sched-body").textContent.replace("오늘", "").replace(/\s+/g, " ").trim();
+      parts.dm.items.unshift("오늘(" + (now.getMonth() + 1) + "/" + now.getDate() + " " + names[day] + ") 일정: " + body);
+    }
+  })();
 
   // Tabs
   document.querySelectorAll(".tab-btn").forEach(btn => {
