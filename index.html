@@ -414,9 +414,9 @@
     white-space: nowrap;
   }
   .tt-block.work { background: #D9E7FF; color: #1B4A9C; box-shadow: inset 3px 0 0 #2F6FD0; }
-  .tt-block.alba, .tt-block.chore { background: #FDEBC0; color: #6B4A00; box-shadow: inset 3px 0 0 #E8B520; }
+  .tt-block.alba, .tt-block.chore, .tt-block.plan { background: #FDEBC0; color: #6B4A00; box-shadow: inset 3px 0 0 #E8B520; }
   .tt-block.work:active { box-shadow: inset 3px 0 0 #2F6FD0, 0 2px 8px rgba(47,111,208,0.25); }
-  .tt-block.alba:active, .tt-block.chore:active { box-shadow: inset 3px 0 0 #E8B520, 0 2px 8px rgba(232,181,32,0.30); }
+  .tt-block.alba:active, .tt-block.chore:active, .tt-block.plan:active { box-shadow: inset 3px 0 0 #E8B520, 0 2px 8px rgba(232,181,32,0.30); }
   .tt-foot {
     font-size: 11.5px;
     color: var(--muted);
@@ -506,8 +506,8 @@
   .dp-tl-row .d { color: var(--text); line-height: 1.35; }
   .dp-tl-row.work { background: #EEF4FF; border-color: #DCE7FB; }
   .dp-tl-row.work .t { color: #1B4A9C; }
-  .dp-tl-row.alba, .dp-tl-row.chore { background: #FFF9E9; border-color: #F6E7C4; }
-  .dp-tl-row.alba .t, .dp-tl-row.chore .t { color: #8A5F00; }
+  .dp-tl-row.alba, .dp-tl-row.chore, .dp-tl-row.plan { background: #FFF9E9; border-color: #F6E7C4; }
+  .dp-tl-row.alba .t, .dp-tl-row.chore .t, .dp-tl-row.plan .t { color: #8A5F00; }
   .dp-form { display: flex; gap: 8px; margin-bottom: 10px; }
   .dp-input {
     flex: 1;
@@ -737,13 +737,14 @@
         <div>
           <div class="pill-tag">📅 재준님 주간 일정표</div>
           <h2 class="hero-title">월~일 · 00~24시 한눈에</h2>
-          <p class="hero-desc">파란색은 근무, 노란색은 알바·세탁이에요. 노란 블록을 누르면 그날 일간계획이 열려요.</p>
+          <p class="hero-desc">파란색은 근무, 노란색은 알바·세탁·약속이에요. 노란 블록을 누르면 그날 일간계획이 열려요.</p>
         </div>
         <span class="sched-today-badge" id="sched-today-badge">오늘</span>
       </div>
       <div class="sched-legend">
         <span><i class="work"></i>근무 · 서탄면 행정복지센터</span>
         <span><i class="alba"></i>알바 · 펀비어킹 고덕 로데오점</span>
+        <span><i class="alba"></i>약속 · 카페 하이라이트 오산점 (일 13:30)</span>
       </div>
       <div class="tt-wrap">
         <div class="tt-head" id="tt-head"></div>
@@ -924,10 +925,10 @@
       items: [
         "주간 일정: 평일 08:00 기상 → 09:00 서탄면 행정복지센터 출근 → 17:00~18:00 퇴근",
         "금·토 19:00~23:00 펀비어킹 고덕 로데오점 알바",
-        "일요일은 휴식 · 10:00~11:00 세탁",
+        "일요일은 휴식 · 10:00~11:00 세탁 · 13:30~16:00 카페 하이라이트 오산점",
         "인스타 바다님(oceanave05) DM 체크: 11/27 지시로 일시정지 상태",
         "캘린더에 등록된 일정은 없음 · 주간 타임테이블(00~24시)은 상단 📅 일정 탭에서 확인하세요",
-        "노란 일정(알바·세탁)을 누르면 그날 일간계획에서 할 일 추가·체크 가능"
+        "노란 일정(알바·세탁·약속)을 누르면 그날 일간계획에서 할 일 추가·체크 가능"
       ]
     },
     lounge: {
@@ -956,7 +957,10 @@
     { day: 6, label: "토", en: "SAT", wake: null, blocks: [
       { title: "알바", start: 1140, end: 1380, type: "alba", place: "펀비어킹 고덕 로데오점" } ] },
     { day: 0, label: "일", en: "SUN", wake: null, blocks: [
-      { title: "세탁", start: 600, end: 660, type: "chore", place: "집" } ] }
+      { title: "세탁", start: 600, end: 660, type: "chore", place: "집" },
+      { title: "카페 하이라이트 오산점", start: 780, end: 960, type: "plan", tlStart: 810,
+        place: "경기 오산시 독산성로362번길 50",
+        note: "(주말 3시간 무료주차 · 추천: 코코넛라떼/아메리카노+소금빵)" } ] }
   ];
 
   const TODAY_IDX = new Date().getDay();
@@ -1001,7 +1005,7 @@
       w.blocks.forEach(b => {
         const top = (b.start / 60) * TT_HOUR;
         const hgt = ((b.end - b.start) / 60) * TT_HOUR;
-        const label = b.title + " " + hhmm(b.start) + "~" + hhmm(b.end) + " · " + (b.place || "");
+        const label = b.title + " " + hhmm(b.tlStart !== undefined ? b.tlStart : b.start) + "~" + hhmm(b.end) + " · " + (b.place || "");
         inner += `<button class="tt-block ${b.type}" data-day="${w.day}" ` +
           `style="top:${top}px; height:${hgt}px" ` +
           `title="${escHtml(label)}" aria-label="${escHtml(label)}">` +
@@ -1075,7 +1079,9 @@
     const rows = [];
     if (w.wake) rows.push({ time: w.wake, title: "기상", kind: "routine" });
     w.blocks.forEach(b => {
-      rows.push({ time: hhmm(b.start) + "–" + hhmm(b.end), title: b.title + (b.place ? " · " + b.place : ""), kind: b.type });
+      const s = b.tlStart !== undefined ? b.tlStart : b.start;
+      const e = b.tlEnd !== undefined ? b.tlEnd : b.end;
+      rows.push({ time: hhmm(s) + "–" + hhmm(e), title: b.title + (b.place ? " · " + b.place : "") + (b.note ? " " + b.note : ""), kind: b.type });
     });
     rows.sort((a, b) => a.time < b.time ? -1 : 1);
     document.getElementById("dp-timeline").innerHTML = rows.map(r =>
