@@ -259,7 +259,9 @@
     color: var(--muted);
     line-height: 1.45;
   }
-  /* 주간 일정표 */
+  .panel { display: none; }
+  .panel.active { display: block; }
+  /* 주간 타임테이블 (00~24시 × 월~일) */
   .sched-card { position: relative; }
   .sched-head {
     display: flex;
@@ -281,9 +283,11 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin: 12px 0 12px;
+    margin: 10px 0 10px;
   }
   .sched-legend span {
+    display: inline-flex;
+    align-items: center;
     font-size: 11px;
     font-weight: 700;
     color: var(--brown-light);
@@ -292,66 +296,279 @@
     border-radius: 999px;
     padding: 4px 9px;
   }
-  .sched-list { display: flex; flex-direction: column; gap: 6px; }
-  .sched-row {
+  .sched-legend i {
+    width: 8px;
+    height: 8px;
+    border-radius: 3px;
+    margin-right: 5px;
+    display: inline-block;
+  }
+  .sched-legend i.work { background: #2F6FD0; }
+  .sched-legend i.alba { background: #E8B520; }
+  .tt-wrap { --tt-hour: 24px; --tt-h: 576px; margin-top: 2px; }
+  .tt-head, .tt-body {
     display: grid;
-    grid-template-columns: 44px 1fr;
-    gap: 10px;
-    align-items: center;
-    padding: 9px 10px;
-    border-radius: 13px;
-    background: #FBF7EF;
-    border: 1px solid #F1E8DA;
+    grid-template-columns: 26px repeat(7, minmax(0, 1fr));
+    column-gap: 3px;
   }
-  .sched-row .sched-day {
-    font-size: 13px;
+  .tt-head { margin-bottom: 3px; }
+  .tt-dayhead {
+    font-family: inherit;
+    border: none;
+    background: transparent;
+    border-radius: 9px 9px 4px 4px;
+    padding: 6px 0 4px;
+    font-size: 11.5px;
     font-weight: 800;
-    color: var(--brown);
-    text-align: center;
-    line-height: 1.15;
-  }
-  .sched-row .sched-day small {
-    display: block;
-    font-size: 9px;
-    font-weight: 700;
+    line-height: 1.1;
     color: var(--brown-light);
-    letter-spacing: 0.4px;
+    cursor: pointer;
+  }
+  .tt-dayhead small {
+    display: block;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    color: #B3A290;
     margin-top: 2px;
   }
-  .sched-row .sched-body {
-    font-size: 12.5px;
-    line-height: 1.55;
-    color: var(--text);
-  }
-  .sched-row .sched-body b { font-weight: 800; color: var(--brown); }
-  .sched-row .sched-body .sub { color: var(--muted); }
-  .sched-row.alba { background: #F8EFE0; border-color: #EFE2CD; }
-  .sched-row.off { background: #F6F3EC; }
-  .sched-row.today {
-    border-color: var(--brown);
-    background: #FFFDF9;
-    box-shadow: 0 3px 10px rgba(90,58,34,0.10);
-  }
-  .sched-today-tag {
-    display: none;
-    margin-left: 6px;
+  .tt-dayhead.today {
     background: var(--brown);
     color: #FFF;
-    font-size: 9.5px;
-    font-weight: 800;
-    padding: 2px 6px;
-    border-radius: 999px;
-    vertical-align: middle;
+    box-shadow: 0 3px 9px rgba(90,58,34,0.20);
   }
-  .sched-row.today .sched-today-tag { display: inline-block; }
-  .sched-foot {
+  .tt-dayhead.today small { color: #F0DFC9; }
+  .tt-axis { position: relative; height: var(--tt-h); }
+  .tt-axis span {
+    position: absolute;
+    right: 2px;
+    transform: translateY(-50%);
+    font-size: 8.5px;
+    font-weight: 700;
+    line-height: 1;
+    color: #B3A290;
+  }
+  .tt-axis span.edge { transform: none; }
+  .tt-axis span.bottom { transform: translateY(-100%); }
+  .tt-col {
+    position: relative;
+    height: var(--tt-h);
+    border-radius: 7px;
+    border: 1px solid #F0E6D6;
+    background-color: #FFFDF9;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      #EFE5D6 0px,
+      #EFE5D6 1px,
+      rgba(239,229,214,0) 1px,
+      rgba(239,229,214,0) var(--tt-hour)
+    );
+    overflow: hidden;
+  }
+  .tt-col.today { background-color: #FFFBF3; border-color: #E9DBC3; }
+  .tt-block {
+    position: absolute;
+    left: 1.5px;
+    right: 1.5px;
+    border: none;
+    border-radius: 5px;
+    padding: 2px 2px;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .tt-block:active { transform: scale(0.96); }
+  .tt-block b {
+    display: block;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .tt-block em {
+    display: block;
+    font-style: normal;
+    font-size: 7.5px;
+    font-weight: 700;
+    line-height: 1.15;
+    opacity: 0.8;
+    white-space: nowrap;
+  }
+  .tt-block.work { background: #D9E7FF; color: #1B4A9C; box-shadow: inset 3px 0 0 #2F6FD0; }
+  .tt-block.alba, .tt-block.chore { background: #FDEBC0; color: #6B4A00; box-shadow: inset 3px 0 0 #E8B520; }
+  .tt-block.work:active { box-shadow: inset 3px 0 0 #2F6FD0, 0 2px 8px rgba(47,111,208,0.25); }
+  .tt-block.alba:active, .tt-block.chore:active { box-shadow: inset 3px 0 0 #E8B520, 0 2px 8px rgba(232,181,32,0.30); }
+  .tt-foot {
     font-size: 11.5px;
     color: var(--muted);
     line-height: 1.5;
     margin-top: 10px;
   }
-  .panel { display: none; }
-  .panel.active { display: block; }
+  /* 일간계획 시트 (노란 일정 클릭 시) */
+  .dayplan-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(30, 20, 12, 0.45);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 60;
+  }
+  .dayplan-backdrop.open { display: flex; }
+  .dayplan {
+    width: 100%;
+    max-width: 460px;
+    max-height: 90vh;
+    background: var(--card);
+    border-radius: 24px 24px 0 0;
+    padding: 18px 16px 20px;
+    box-shadow: 0 -8px 30px rgba(0,0,0,0.18);
+    display: flex;
+    flex-direction: column;
+  }
+  .dp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #F0E8DC;
+  }
+  .dp-kicker {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--amber);
+    background: var(--amber-bg);
+    border-radius: 999px;
+    padding: 3px 8px;
+    margin-bottom: 6px;
+  }
+  .dp-title { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+  .dp-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .dp-close {
+    border: none;
+    background: #EFE7DA;
+    color: var(--brown);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .dayplan-scroll {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 2px 0 0;
+    margin-top: 2px;
+  }
+  .dp-section-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--brown-light);
+    margin: 14px 0 8px;
+  }
+  .dp-count { font-weight: 700; opacity: 0.8; }
+  .dp-timeline { display: flex; flex-direction: column; gap: 6px; }
+  .dp-tl-row {
+    display: grid;
+    grid-template-columns: 78px 1fr;
+    gap: 8px;
+    align-items: center;
+    padding: 9px 10px;
+    border-radius: 12px;
+    background: #FBF7EF;
+    border: 1px solid #F1E8DA;
+    font-size: 12.5px;
+  }
+  .dp-tl-row .t { font-size: 11px; font-weight: 800; color: var(--brown); white-space: nowrap; }
+  .dp-tl-row .d { color: var(--text); line-height: 1.35; }
+  .dp-tl-row.work { background: #EEF4FF; border-color: #DCE7FB; }
+  .dp-tl-row.work .t { color: #1B4A9C; }
+  .dp-tl-row.alba, .dp-tl-row.chore { background: #FFF9E9; border-color: #F6E7C4; }
+  .dp-tl-row.alba .t, .dp-tl-row.chore .t { color: #8A5F00; }
+  .dp-form { display: flex; gap: 8px; margin-bottom: 10px; }
+  .dp-input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    background: #FFF;
+    outline: none;
+  }
+  .dp-add {
+    border: none;
+    background: var(--brown);
+    color: #FFF;
+    border-radius: 12px;
+    padding: 0 15px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .dp-todo {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 11px;
+    background: #FAF5EC;
+    border-radius: 12px;
+    margin-bottom: 7px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .dp-check {
+    flex: 0 0 auto;
+    width: 19px;
+    height: 19px;
+    border-radius: 6px;
+    border: 1.5px solid #D8C9B3;
+    background: #FFF;
+    color: #FFF;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .dp-todo.done .dp-check { background: var(--green); border-color: var(--green); }
+  .dp-todo-text { flex: 1; word-break: break-word; }
+  .dp-todo.done .dp-todo-text { text-decoration: line-through; color: var(--muted); }
+  .dp-del {
+    flex: 0 0 auto;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 2px 3px;
+    cursor: pointer;
+  }
+  .dp-empty {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    background: #FBF7EF;
+    border: 1px dashed #E8DFD1;
+    border-radius: 12px;
+    padding: 14px 12px;
+    text-align: center;
+  }
   /* Memo */
   .memo-form {
     display: flex;
@@ -523,50 +740,25 @@
 
   <!-- 3. 작업실 -->
   <div class="panel" id="tab-work">
-    <!-- 주간 일정표 -->
+    <!-- 주간 타임테이블 (00~24시 × 월~일) -->
     <div class="card sched-card">
       <div class="sched-head">
         <div>
           <div class="pill-tag">📅 재준님 주간 일정표</div>
-          <h2 class="hero-title">월요일부터 일요일까지</h2>
+          <h2 class="hero-title">월~일 · 00~24시 한눈에</h2>
+          <p class="hero-desc">파란색은 근무, 노란색은 알바·세탁이에요. 노란 블록을 누르면 그날 일간계획이 열려요.</p>
         </div>
         <span class="sched-today-badge" id="sched-today-badge">오늘</span>
       </div>
       <div class="sched-legend">
-        <span>🏢 근무 · 서탄면 행정복지센터</span>
-        <span>🌙 알바 · 펀비어킹 고덕 로데오점</span>
+        <span><i class="work"></i>근무 · 서탄면 행정복지센터</span>
+        <span><i class="alba"></i>알바 · 펀비어킹 고덕 로데오점</span>
       </div>
-      <div class="sched-list">
-        <div class="sched-row" data-day="1">
-          <div class="sched-day">월<small>MON</small></div>
-          <div class="sched-body"><b>08:00</b> 기상 · <b>09:00</b> 출근 · <b>17:00~18:00</b> 퇴근<span class="sched-today-tag">오늘</span></div>
-        </div>
-        <div class="sched-row" data-day="2">
-          <div class="sched-day">화<small>TUE</small></div>
-          <div class="sched-body"><b>08:00</b> 기상 · <b>09:00</b> 출근 · <b>17:00~18:00</b> 퇴근<span class="sched-today-tag">오늘</span></div>
-        </div>
-        <div class="sched-row" data-day="3">
-          <div class="sched-day">수<small>WED</small></div>
-          <div class="sched-body"><b>08:00</b> 기상 · <b>09:00</b> 출근 · <b>17:00~18:00</b> 퇴근<span class="sched-today-tag">오늘</span></div>
-        </div>
-        <div class="sched-row" data-day="4">
-          <div class="sched-day">목<small>THU</small></div>
-          <div class="sched-body"><b>08:00</b> 기상 · <b>09:00</b> 출근 · <b>17:00~18:00</b> 퇴근<span class="sched-today-tag">오늘</span></div>
-        </div>
-        <div class="sched-row alba" data-day="5">
-          <div class="sched-day">금<small>FRI</small></div>
-          <div class="sched-body"><b>08:00</b> 기상 · <b>09:00</b> 출근 · <b>17:00~18:00</b> 퇴근 → <b>19:00~23:00</b> 알바<span class="sched-today-tag">오늘</span></div>
-        </div>
-        <div class="sched-row alba" data-day="6">
-          <div class="sched-day">토<small>SAT</small></div>
-          <div class="sched-body">낮엔 휴식 · <b>19:00~23:00</b> 알바<span class="sched-today-tag">오늘</span></div>
-        </div>
-        <div class="sched-row off" data-day="0">
-          <div class="sched-day">일<small>SUN</small></div>
-          <div class="sched-body">휴식 · 세탁 <span class="sub">(특별한 일정 없음)</span><span class="sched-today-tag">오늘</span></div>
-        </div>
+      <div class="tt-wrap">
+        <div class="tt-head" id="tt-head"></div>
+        <div class="tt-body" id="tt-body"></div>
       </div>
-      <div class="sched-foot">근무일엔 09:00까지 출근, 알바 있는 날은 저녁 7시부터 11시까지예요.</div>
+      <div class="tt-foot">빈 시간은 그대로 비워 뒀어요. 노란 일정이나 요일 이름을 누르면 그날 일간계획으로 넘어가고, 거기서 할 일을 직접 추가·체크·삭제할 수 있어요. (이 브라우저에 저장)</div>
     </div>
 
     <div class="card">
@@ -626,6 +818,30 @@
         <button class="memo-add" id="memo-add">추가</button>
       </div>
       <div id="memo-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 일간계획 시트 -->
+<div class="dayplan-backdrop" id="dayplan-backdrop">
+  <div class="dayplan">
+    <div class="dp-head">
+      <div>
+        <div class="dp-kicker" id="dp-kicker">일간계획</div>
+        <div class="dp-title" id="dp-title">월요일</div>
+        <div class="dp-sub" id="dp-sub"></div>
+      </div>
+      <button class="dp-close" id="dp-close">← 주간 일정표</button>
+    </div>
+    <div class="dayplan-scroll">
+      <div class="dp-section-title">🕒 그날 타임라인</div>
+      <div class="dp-timeline" id="dp-timeline"></div>
+      <div class="dp-section-title">✅ 그날 할 일 <span class="dp-count" id="dp-count"></span></div>
+      <div class="dp-form">
+        <input class="dp-input" id="dp-input" placeholder="예: 세탁기 돌리기" />
+        <button class="dp-add" id="dp-add">추가</button>
+      </div>
+      <div class="dp-todos" id="dp-todos"></div>
     </div>
   </div>
 </div>
@@ -691,9 +907,10 @@
       items: [
         "주간 일정: 평일 08:00 기상 → 09:00 서탄면 행정복지센터 출근 → 17:00~18:00 퇴근",
         "금·토 19:00~23:00 펀비어킹 고덕 로데오점 알바",
-        "일요일은 휴식·세탁 (특별한 일정 없음)",
+        "일요일은 휴식 · 10:00~11:00 세탁",
         "인스타 바다님(oceanave05) DM 체크: 11/27 지시로 일시정지 상태",
-        "캘린더에 등록된 일정은 없음 · 주간 루틴은 작업실 탭 일정표에 정리"
+        "캘린더에 등록된 일정은 없음 · 주간 루틴은 작업실 탭 타임테이블(00~24시)에 정리",
+        "노란 일정(알바·세탁)을 누르면 그날 일간계획에서 할 일 추가·체크 가능"
       ]
     },
     lounge: {
@@ -705,21 +922,202 @@
     }
   };
 
-  // 주간 일정표: 오늘 요일 강조 + DM·일정 파트에 오늘 일정 요약
-  (function () {
-    const names = ["일", "월", "화", "수", "목", "금", "토"];
+  // ── 주간 타임테이블 (00~24시 × 월~일) ──
+  const TT_HOUR = 24; // 한 시간 높이(px) — CSS 의 --tt-hour 와 같아야 함
+  const WEEK = [
+    { day: 1, label: "월", en: "MON", wake: "08:00", blocks: [
+      { title: "근무", start: 540, end: 1080, type: "work", place: "서탄면 행정복지센터" } ] },
+    { day: 2, label: "화", en: "TUE", wake: "08:00", blocks: [
+      { title: "근무", start: 540, end: 1080, type: "work", place: "서탄면 행정복지센터" } ] },
+    { day: 3, label: "수", en: "WED", wake: "08:00", blocks: [
+      { title: "근무", start: 540, end: 1080, type: "work", place: "서탄면 행정복지센터" } ] },
+    { day: 4, label: "목", en: "THU", wake: "08:00", blocks: [
+      { title: "근무", start: 540, end: 1080, type: "work", place: "서탄면 행정복지센터" } ] },
+    { day: 5, label: "금", en: "FRI", wake: "08:00", blocks: [
+      { title: "근무", start: 540, end: 1080, type: "work", place: "서탄면 행정복지센터" },
+      { title: "알바", start: 1140, end: 1380, type: "alba", place: "펀비어킹 고덕 로데오점" } ] },
+    { day: 6, label: "토", en: "SAT", wake: null, blocks: [
+      { title: "알바", start: 1140, end: 1380, type: "alba", place: "펀비어킹 고덕 로데오점" } ] },
+    { day: 0, label: "일", en: "SUN", wake: null, blocks: [
+      { title: "세탁", start: 600, end: 660, type: "chore", place: "집" } ] }
+  ];
+
+  const TODAY_IDX = new Date().getDay();
+  const TODAY_W = WEEK.find(w => w.day === TODAY_IDX);
+
+  function hhmm(min) {
+    return String(Math.floor(min / 60)).padStart(2, "0") + ":" + String(min % 60).padStart(2, "0");
+  }
+  function weekDates() {
     const now = new Date();
-    const day = now.getDay();
-    const row = document.querySelector('.sched-row[data-day="' + day + '"]');
-    if (row) row.classList.add("today");
+    const t = now.getDay();
+    const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (t === 0 ? -6 : 1 - t));
+    const out = {};
+    WEEK.forEach((w, i) => {
+      const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+      out[w.day] = (d.getMonth() + 1) + "/" + d.getDate();
+    });
+    return out;
+  }
+  function escHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  (function renderTimetable() {
+    const dates = weekDates();
+    let head = '<div class="tt-axis-spacer"></div>';
+    WEEK.forEach(w => {
+      head += `<button class="tt-dayhead${w.day === TODAY_IDX ? " today" : ""}" data-day="${w.day}">${w.label}<small>${dates[w.day]}</small></button>`;
+    });
+    document.getElementById("tt-head").innerHTML = head;
+
+    let axis = '<div class="tt-axis">';
+    for (let h = 0; h <= 24; h++) {
+      const cls = h === 0 ? " edge" : (h === 24 ? " bottom" : "");
+      axis += `<span class="${cls.trim()}" style="top:${h * TT_HOUR}px">${String(h).padStart(2, "0")}</span>`;
+    }
+    axis += '</div>';
+
+    let cols = "";
+    WEEK.forEach(w => {
+      let inner = "";
+      w.blocks.forEach(b => {
+        const top = (b.start / 60) * TT_HOUR;
+        const hgt = ((b.end - b.start) / 60) * TT_HOUR;
+        const showStart = hgt >= 2 * TT_HOUR;
+        const showEnd = hgt >= 4 * TT_HOUR;
+        inner += `<button class="tt-block ${b.type}" data-day="${w.day}" ` +
+          `style="top:${top}px; height:${hgt}px" ` +
+          `title="${escHtml(b.title + " " + hhmm(b.start) + "~" + hhmm(b.end) + " · " + (b.place || ""))}">` +
+          `<b>${escHtml(b.title)}</b>` +
+          (showStart ? `<em>${hhmm(b.start)}</em>` : "") +
+          (showEnd ? `<em>${hhmm(b.end)}</em>` : "") +
+          `</button>`;
+      });
+      cols += `<div class="tt-col${w.day === TODAY_IDX ? " today" : ""}">${inner}</div>`;
+    });
+    document.getElementById("tt-body").innerHTML = axis + cols;
+
     const badge = document.getElementById("sched-today-badge");
-    if (badge) badge.textContent = (now.getMonth() + 1) + "/" + now.getDate() + " " + names[day] + "요일";
-    if (row) {
-      let body = row.querySelector(".sched-body").textContent.replace("오늘", "").replace(/\s+/g, " ").trim();
-      if (row.classList.contains("alba")) body += " (펀비어킹 고덕 로데오점)";
-      parts.dm.items.unshift("오늘(" + (now.getMonth() + 1) + "/" + now.getDate() + " " + names[day] + ") 일정: " + body);
+    if (badge) {
+      const now = new Date();
+      badge.textContent = (now.getMonth() + 1) + "/" + now.getDate() + " " + TODAY_W.label + "요일";
     }
   })();
+
+  // DM·일정 파트 요약에 오늘 일정 추가
+  (function () {
+    if (!TODAY_W) return;
+    const now = new Date();
+    const bits = [];
+    if (TODAY_W.wake) bits.push(TODAY_W.wake + " 기상");
+    TODAY_W.blocks.forEach(b => {
+      bits.push(hhmm(b.start) + "~" + hhmm(b.end) + " " + b.title +
+        (b.type === "work" ? "(서탄면 행정복지센터)" : b.type === "alba" ? "(펀비어킹 고덕 로데오점)" : ""));
+    });
+    if (!bits.length) bits.push("일정 없음 (휴식)");
+    parts.dm.items.unshift("오늘(" + (now.getMonth() + 1) + "/" + now.getDate() + " " + TODAY_W.label + ") 일정: " + bits.join(" · "));
+  })();
+
+  // ── 일간계획 시트 ──
+  const DP_KEY = "kinggod_dayplan_v1";
+  let dayTodos = {};
+  try { dayTodos = JSON.parse(localStorage.getItem(DP_KEY) || "{}") || {}; } catch (err) { dayTodos = {}; }
+  let dpDay = null;
+
+  function saveTodos() { try { localStorage.setItem(DP_KEY, JSON.stringify(dayTodos)); } catch (err) {} }
+  function todosFor(day) {
+    if (!Array.isArray(dayTodos[day])) dayTodos[day] = [];
+    return dayTodos[day];
+  }
+
+  function renderTodos() {
+    const list = todosFor(dpDay);
+    const box = document.getElementById("dp-todos");
+    const cnt = document.getElementById("dp-count");
+    cnt.textContent = list.length ? `(${list.filter(t => t.done).length}/${list.length})` : "";
+    if (!list.length) {
+      box.innerHTML = '<div class="dp-empty">아직 적어둔 할 일이 없어요.<br>위 칸에 그날 할 일을 적고 <b>추가</b>를 누르면 여기에 쌓여요.</div>';
+      return;
+    }
+    box.innerHTML = list.map((t, i) => (
+      '<div class="dp-todo' + (t.done ? " done" : "") + '">' +
+        '<button class="dp-check" data-i="' + i + '" aria-label="체크">' + (t.done ? "✓" : "") + '</button>' +
+        '<span class="dp-todo-text">' + escHtml(t.text) + '</span>' +
+        '<button class="dp-del" data-i="' + i + '" aria-label="삭제">✕</button>' +
+      '</div>'
+    )).join("");
+  }
+
+  function openDayPlan(day) {
+    const w = WEEK.find(x => x.day === day);
+    if (!w) return;
+    dpDay = day;
+    const dates = weekDates();
+    const isToday = day === TODAY_IDX;
+    document.getElementById("dp-kicker").textContent = isToday ? "오늘 · 일간계획" : "일간계획";
+    document.getElementById("dp-title").textContent = w.label + "요일";
+    document.getElementById("dp-sub").textContent = dates[day] + " · " + w.en + (isToday ? " · 오늘" : "");
+
+    const rows = [];
+    if (w.wake) rows.push({ time: w.wake, title: "기상", kind: "routine" });
+    w.blocks.forEach(b => {
+      rows.push({ time: hhmm(b.start) + "–" + hhmm(b.end), title: b.title + (b.place ? " · " + b.place : ""), kind: b.type });
+    });
+    rows.sort((a, b) => a.time < b.time ? -1 : 1);
+    document.getElementById("dp-timeline").innerHTML = rows.map(r =>
+      '<div class="dp-tl-row ' + r.kind + '"><span class="t">' + r.time + '</span><span class="d">' + escHtml(r.title) + '</span></div>'
+    ).join("") || '<div class="dp-empty">이날은 따로 잡힌 일정이 없어요.</div>';
+
+    renderTodos();
+    document.getElementById("dp-input").value = "";
+    document.getElementById("dayplan-backdrop").classList.add("open");
+    document.querySelector(".dayplan-scroll").scrollTop = 0;
+  }
+
+  function closeDayPlan() {
+    document.getElementById("dayplan-backdrop").classList.remove("open");
+  }
+
+  function addTodo() {
+    const inp = document.getElementById("dp-input");
+    const v = inp.value.trim();
+    if (!v || dpDay === null) return;
+    todosFor(dpDay).push({ text: v, done: false });
+    inp.value = "";
+    saveTodos();
+    renderTodos();
+  }
+
+  document.getElementById("tt-body").addEventListener("click", (e) => {
+    const b = e.target.closest(".tt-block");
+    if (b) openDayPlan(Number(b.dataset.day));
+  });
+  document.getElementById("tt-head").addEventListener("click", (e) => {
+    const b = e.target.closest(".tt-dayhead");
+    if (b) openDayPlan(Number(b.dataset.day));
+  });
+  document.getElementById("dp-close").addEventListener("click", closeDayPlan);
+  document.getElementById("dayplan-backdrop").addEventListener("click", (e) => {
+    if (e.target.id === "dayplan-backdrop") closeDayPlan();
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDayPlan(); });
+  document.getElementById("dp-add").addEventListener("click", addTodo);
+  document.getElementById("dp-input").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); addTodo(); }
+  });
+  document.getElementById("dp-todos").addEventListener("click", (e) => {
+    const chk = e.target.closest(".dp-check");
+    const del = e.target.closest(".dp-del");
+    if (chk) {
+      const t = todosFor(dpDay)[Number(chk.dataset.i)];
+      if (t) t.done = !t.done;
+      saveTodos(); renderTodos();
+    } else if (del) {
+      todosFor(dpDay).splice(Number(del.dataset.i), 1);
+      saveTodos(); renderTodos();
+    }
+  });
 
   // Tabs
   document.querySelectorAll(".tab-btn").forEach(btn => {
