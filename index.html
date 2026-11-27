@@ -1029,7 +1029,9 @@
     const bits = [];
     if (TODAY_W.wake) bits.push(TODAY_W.wake + " 기상");
     TODAY_W.blocks.forEach(b => {
-      bits.push(hhmm(b.start) + "~" + hhmm(b.end) + " " + b.title +
+      const bs = b.tlStart !== undefined ? b.tlStart : b.start;
+      const be = b.tlEnd !== undefined ? b.tlEnd : b.end;
+      bits.push(hhmm(bs) + "~" + hhmm(be) + " " + b.title +
         (b.type === "work" ? "(서탄면 행정복지센터)" : b.type === "alba" ? "(펀비어킹 고덕 로데오점)" : ""));
     });
     if (!bits.length) bits.push("일정 없음 (휴식)");
