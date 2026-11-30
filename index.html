@@ -1013,7 +1013,7 @@
       blocksFor(w, dates[w.day]).forEach(b => {
         const top = (b.start / 60) * TT_HOUR;
         const hgt = ((b.end - b.start) / 60) * TT_HOUR;
-        const label = b.title + " " + hhmm(b.tlStart !== undefined ? b.tlStart : b.start) + "~" + hhmm(b.end) + " · " + (b.place || "");
+        const label = b.title + " " + hhmm(b.tlStart !== undefined ? b.tlStart : b.start) + "~" + hhmm(b.tlEnd !== undefined ? b.tlEnd : b.end) + (b.place ? " · " + b.place : "");
         inner += `<button class="tt-block ${b.type}" data-day="${w.day}" ` +
           `style="top:${top}px; height:${hgt}px" ` +
           `title="${escHtml(label)}" aria-label="${escHtml(label)}">` +
